@@ -803,3 +803,156 @@ body.printing-refgen [data-line="rg-inst"][data-idx="1"] {
     float: right !important;
   }
 }
+
+/* ===== Протокол патронажа (как ВКК: А4, верхняя половина = А5) ===== */
+.pat-print-view { display: none; }
+.pat-page {
+  width: 210mm;
+  height: 148.5mm;
+  padding: 5mm 12mm 4mm 11mm;
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 9.5pt;
+  line-height: 1.25;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  break-after: page;
+}
+.pat-page:last-child { page-break-after: auto; break-after: auto; }
+.pat-page-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pat-header-right {
+  text-align: right;
+  font-size: 8pt;
+  line-height: 1.25;
+  margin: 0 0 1.5mm auto;
+  align-self: flex-end;
+}
+.pat-title {
+  text-align: center;
+  font-size: 12pt;
+  font-weight: bold;
+  margin: 0 0 0.3mm;
+  width: 100%;
+}
+.pat-subtitle {
+  text-align: center;
+  font-size: 8.5pt;
+  margin: 0 0 2mm;
+  width: 100%;
+}
+.pat-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  margin: 0.6mm 0;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+.pat-lab { flex: 0 0 auto; white-space: nowrap; }
+.pat-val {
+  flex: 1 1 auto;
+  border-bottom: 0.6pt solid #000;
+  min-height: 3.4mm;
+  padding: 0 2px 0.5px;
+  min-width: 20pt;
+}
+.pat-val-sm {
+  flex: 0 0 48pt;
+  min-width: 40pt;
+  max-width: 56pt;
+  margin: 0 3px;
+  text-align: center;
+}
+.pat-indent { padding-left: 1.2em; }
+.pat-block-title { font-weight: 700; margin: 1.5mm 0 0.5mm; }
+.pat-section { font-weight: 700; margin: 1.5mm 0 0.5mm; font-size: 9.5pt; }
+.pat-item {
+  margin: 0.5mm 0;
+  line-height: 1.25;
+  width: 100%;
+}
+.pat-item .pat-val {
+  display: inline;
+  border-bottom: 0.6pt solid #000;
+  padding: 0 3px 0.5px;
+  min-width: 24pt;
+}
+.pat-hint {
+  font-size: 7.5pt;
+  color: #222;
+  font-style: italic;
+  white-space: nowrap;
+}
+.pat-footer-note {
+  margin-top: auto;
+  font-size: 7pt;
+  text-align: left;
+  padding-top: 1mm;
+}
+.pat-sign-block { margin-top: auto; padding-top: 3mm; }
+.pat-sign-row {
+  display: grid;
+  grid-template-columns: 95pt 1fr 1fr;
+  column-gap: 10pt;
+  align-items: start;
+  margin-bottom: 2mm;
+}
+.pat-sign-role { font-size: 8.5pt; line-height: 1.25; }
+.pat-sign-field { display: flex; flex-direction: column; }
+.pat-sign-line {
+  border-bottom: 0.6pt solid #000;
+  min-height: 4mm;
+  padding: 0 2px;
+}
+.pat-sign-cap {
+  text-align: center;
+  font-size: 7pt;
+  color: #444;
+  margin-top: 0.5px;
+}
+.pat-stamp {
+  margin-top: 1.5mm;
+  font-size: 8pt;
+}
+
+body.printing-patronage .no-print,
+body.printing-patronage .app-header,
+body.printing-patronage .sidebar,
+body.printing-patronage .btn-row {
+  display: none !important;
+}
+body.printing-patronage main { padding: 0; max-width: none; margin: 0; overflow: visible; }
+body.printing-patronage .section { display: none !important; }
+body.printing-patronage .section.active { display: block !important; }
+body.printing-patronage .card { box-shadow: none; padding: 0; margin: 0; border: none; background: transparent; }
+body.printing-patronage .pat-print-view { display: block !important; }
+
+@media print {
+  body.printing-patronage {
+    width: 210mm;
+    margin: 0;
+    padding: 0;
+  }
+  body.printing-patronage .pat-print-view { display: block !important; }
+  body.printing-patronage .pat-page {
+    width: 210mm !important;
+    height: 148.5mm !important;
+    padding: 5mm 12mm 4mm 11mm !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    overflow: hidden !important;
+  }
+  body.printing-patronage .pat-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВОП-Helper — Протокол патронажа</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232563eb'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12V14z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/styles.css?v=ASSET_VER">
+</head>
+<body>
+
+<header class="app-header no-print">
+  <div class="logo"><div class="logo-mark">⚕</div> <a href="../index.html" style="color:inherit;text-decoration:none;">ВОП-Helper</a></div>
+  <div class="header-controls">
+    <select id="doctor-select" class="doctor-select" title="Выберите врача для анкет"></select>
+    <button class="theme-toggle" id="theme-toggle" title="Переключить тему">🌙</button>
+    <button class="burger" id="burger" aria-label="Меню">☰</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar no-print" id="sidebar">
+    <nav>
+      <a href="../index.html" class="nav-link" data-section="home" style="margin: 0 10px 10px;">🏠 Главная</a>
+      
+      <details class="nav-dropdown" >
+        <summary class="nav-group">🧮 Калькуляторы</summary>
+        <div class="nav-items">
+          <a href="../pages/egfr.html" class="nav-link" data-section="egfr">СКФ (eGFR)</a>
+          <a href="../pages/crcl.html" class="nav-link" data-section="crcl">Клиренс креатинина</a>
+          <a href="../pages/bmi.html" class="nav-link" data-section="bmi">ИМТ</a>
+          <a href="../pages/bmi-amp.html" class="nav-link" data-section="bmi-amp">ИМТ с ампутацией</a>
+          <a href="../pages/score2.html" class="nav-link" data-section="score2">SCORE2</a>
+          <a href="../pages/score2op.html" class="nav-link" data-section="score2op">SCORE2-OP</a>
+          <a href="../pages/score2dm.html" class="nav-link" data-section="score2dm">SCORE2-Diabetes</a>
+          <a href="../pages/chads.html" class="nav-link" data-section="chads">CHA₂DS₂-VASc</a>
+          <a href="../pages/hasbled.html" class="nav-link" data-section="hasbled">HAS-BLED</a>
+          <a href="../pages/chads-hasbled.html" class="nav-link" data-section="chads-hasbled">CHA₂DS₂-VASc + HAS-BLED</a>
+          <a href="../pages/curb65.html" class="nav-link" data-section="curb65">CURB-65</a>
+          <a href="../pages/gcs.html" class="nav-link" data-section="gcs">Шкала Глазго</a>
+          <a href="../pages/charlson.html" class="nav-link" data-section="charlson">Charlson</a>
+          <a href="../pages/sickleave.html" class="nav-link" data-section="sickleave">Больничный (дни)</a>
+        </div>
+      </details>
+
+      <details class="nav-dropdown" >
+        <summary class="nav-group">📝 Опросники и шкалы</summary>
+        <div class="nav-items">
+          <a href="../pages/acq5.html" class="nav-link" data-section="acq5">ACQ-5 (астма)</a>
+          <a href="../pages/findrisk.html" class="nav-link" data-section="findrisk">FINDRISK (диабет)</a>
+          <a href="../pages/hads.html" class="nav-link" data-section="hads">HADS (тревога/депрессия)</a>
+          <a href="../pages/auditc.html" class="nav-link" data-section="auditc">AUDIT-C (алкоголь)</a>
+          <a href="../pages/mmse.html" class="nav-link" data-section="mmse">MMSE (когнитивный статус)</a>
+          <a href="../pages/bdi.html" class="nav-link" data-section="bdi">Шкала Бека (BDI)</a>
+          <a href="../pages/mmrc.html" class="nav-link" data-section="mmrc">mMRC (одышка)</a>
+          <a href="../pages/cat.html" class="nav-link" data-section="cat">CAT-тест (ХОБЛ)</a>
+          <a href="../pages/rivermead.html" class="nav-link" data-section="rivermead">Шкала Ривермид</a>
+          <a href="../pages/light.html" class="nav-link" data-section="light">Критерии Light</a>
+        </div>
+      </details>
+
+      <details class="nav-dropdown" >
+        <summary class="nav-group">🩺 Скрининги</summary>
+        <div class="nav-items">
+          <a href="../pages/screening.html" class="nav-link" data-section="screening">Диспансеризация и онкоскрининг</a>
+        </div>
+      </details>
+
+      <details class="nav-dropdown" >
+        <summary class="nav-group">📚 Справочники</summary>
+        <div class="nav-items">
+          <a href="../pages/drugs.html" class="nav-link" data-section="drugs">💊 Перечень основных ЛС (2026)</a>
+          <a href="../pages/protocols.html" class="nav-link" data-section="protocols">Клинические протоколы</a>
+          <a href="../pages/medsafety.html" class="nav-link" data-section="medsafety">Безопасность ЛС</a>
+        </div>
+      </details>
+
+      <details class="nav-dropdown" open>
+        <summary class="nav-group">📄 Документы</summary>
+        <div class="nav-items">
+          <a href="../pages/vkk.html" class="nav-link" data-section="vkk">Протокол ВКК</a>
+          <a href="../pages/consilium.html" class="nav-link" data-section="consilium">Протокол консилиума</a>
+          <a href="../pages/referral.html" class="nav-link" data-section="referral">Направление (кардио)</a>
+          <a href="../pages/referral-general.html" class="nav-link" data-section="referral-general">Направление общее</a>
+          <a href="../pages/patronage.html" class="nav-link active" data-section="patronage">Протокол патронажа</a>
+        </div>
+      </details>
+    </nav>
+    
+    <div class="author-plate">
+      <strong>ВОП-Helper</strong><br>
+      by Гринич Виталий<br>
+      для кабинета №302<br>
+      УЗ "Калинковичская ЦРБ"<br>
+      филиал "Районная поликлиника"<br>
+      2026
+    </div>
+  </aside>
+
+  <main>
+<section id="patronage" class="section active">
+  <h2 class="no-print">Протокол патронажа лица старше 80 лет</h2>
+  <p class="subtitle no-print">Дополнение к форме №2-мсэ/у-09. Печать: А4 вертикально, верхняя половина листа (как ВКК).</p>
+
+  <div class="card no-print">
+    <div class="grid-2">
+      <div class="field"><label>Пациент (Ф.И.О.)</label><input type="text" id="pat-fio"></div>
+      <div class="field"><label>Год рождения</label><input type="text" id="pat-birth" placeholder="гггг" inputmode="numeric"></div>
+    </div>
+    <div class="field"><label>Адрес</label><input type="text" id="pat-address"></div>
+    <div class="grid-2">
+      <div class="field"><label>Период наблюдения: с</label><input type="text" id="pat-period-from" placeholder="дд.мм.гггг" inputmode="numeric"></div>
+      <div class="field"><label>по</label><input type="text" id="pat-period-to" placeholder="дд.мм.гггг" inputmode="numeric"></div>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:15px;">Выдавалась справка ВКК</h3>
+    <div class="grid-2">
+      <div class="field"><label>о нуждаемости в постоянном уходе: с</label><input type="text" id="pat-care-from" placeholder="дд.мм.гггг" inputmode="numeric"></div>
+      <div class="field"><label>по</label><input type="text" id="pat-care-to" placeholder="дд.мм.гггг" inputmode="numeric"></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>о нуждаемости в постоянной посторонней помощи: с</label><input type="text" id="pat-help-from" placeholder="дд.мм.гггг" inputmode="numeric"></div>
+      <div class="field"><label>по</label><input type="text" id="pat-help-to" placeholder="дд.мм.гггг" inputmode="numeric"></div>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:15px;">1. Способность к самообслуживанию</h3>
+    <div class="field">
+      <label>1.1. Осуществляет насущные потребности (личная гигиена, одевание, прием пищи, физиологические отправления)</label>
+      <select id="pat-self-1">
+        <option value="">—</option>
+        <option value="без посторонней помощи">без посторонней помощи</option>
+        <option value="с посторонней помощью">с посторонней помощью</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>1.2. Осуществляет бытовые потребности (покупка продуктов, лекарств, уборка, стирка и др.)</label>
+      <select id="pat-self-2">
+        <option value="">—</option>
+        <option value="самостоятельно">самостоятельно</option>
+        <option value="при регулярной (2 и более раз в неделю) посторонней помощи других лиц">при регулярной (2 и более раз в неделю) посторонней помощи других лиц</option>
+      </select>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:15px;">2. Способность к самостоятельному передвижению</h3>
+    <div class="field"><label>2.1. Передвигается в пределах ближайшей к жилью территории с посторонней помощью</label>
+      <select id="pat-move-21"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>— с помощью сложных технических и иных вспомогательных средств передвижения</label>
+      <select id="pat-move-21b"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>— использование общественного транспорта резко затруднено без помощи других лиц</label>
+      <select id="pat-move-21c"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>2.2. Полная утрата самостоятельного передвижения</label>
+      <select id="pat-move-22"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>2.3. Передвигается только в пределах жилья при помощи других лиц или сложных технических средств</label>
+      <select id="pat-move-23"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:15px;">3. Способность к ориентации</h3>
+    <div class="field"><label>3.1. Частично дезориентирован в месте, времени, пространстве и собственной личности</label>
+      <select id="pat-orient-31"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>3.2. Полная или резко выраженная дезориентация</label>
+      <select id="pat-orient-32"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:15px;">4. Способность к общению</h3>
+    <div class="field"><label>4.1. Способность к общению сохранена со значимыми людьми на бытовом уровне</label>
+      <select id="pat-comm-41"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>4.2. Утрачена возможность общения и затруднён контакт со значимыми людьми на бытовом уровне</label>
+      <select id="pat-comm-42"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+
+    <h3 style="margin:16px 0 8px;font-size:15px;">5. Способность контролировать своё поведение</h3>
+    <div class="field"><label>5.1. Осознает себя и значимых лиц только на уровне ближайшего окружения в домашних условиях</label>
+      <select id="pat-beh-51"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>5.2. Затруднена возможность должным образом соблюдать личную безопасность</label>
+      <select id="pat-beh-52"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>5.3. Приступы частичной или полной потери сознания (указать частоту)</label>
+      <input type="text" id="pat-beh-53a" placeholder="частота или «ежедневные»">
+    </div>
+    <div class="field"><label>5.3. Генерализованные тонико-клонические, тонические, клонические припадки (указать частоту)</label>
+      <input type="text" id="pat-beh-53b" placeholder="частота или «ежедневные»">
+    </div>
+    <div class="field"><label>5.4. Невозможность или резко выраженное нарушение осознания собственной личности, окружающих предметов и людей</label>
+      <select id="pat-beh-54"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+    <div class="field"><label>5.5. Наличие неконтролируемых нарушений физиологических отправлений</label>
+      <select id="pat-beh-55"><option value="">—</option><option value="да">да</option><option value="нет">нет</option></select>
+    </div>
+
+    <div class="field"><label>Участковый врач / ВОП (ФИО)</label><input type="text" id="pat-doctor"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="printPatronage()">🖨 Печать</button>
+      <button class="btn btn-secondary" onclick="openPatHistory()">🕘 История</button>
+      <button class="btn btn-secondary" onclick="clearPatronage()">Очистить</button>
+    </div>
+  </div>
+
+  <!-- Печать А5 двусторонняя -->
+  <div class="pat-print-view print-document" id="pat-print-view">
+    <!-- Сторона 1 -->
+    <div class="pat-page">
+      <div class="pat-page-inner">
+        <div class="pat-header-right">
+          Приложение<br>
+          к приказу УЗО<br>
+          от ________ 20__ г. № ______
+        </div>
+        <div class="pat-title">Протокол патронажа лица старше 80 лет</div>
+        <div class="pat-subtitle">(дополнение к форме №2-мсэ/у-09)</div>
+
+        <div class="pat-line"><span class="pat-lab">Пациент (Ф.И.О.):</span><span class="pat-val" id="p-pat-fio"></span></div>
+        <div class="pat-line"><span class="pat-lab">Год рождения</span><span class="pat-val" id="p-pat-birth"></span></div>
+        <div class="pat-line"><span class="pat-lab">Адрес</span><span class="pat-val" id="p-pat-address"></span></div>
+        <div class="pat-line">
+          <span class="pat-lab">Период наблюдения: с</span>
+          <span class="pat-val pat-val-sm" id="p-pat-period-from"></span>
+          <span class="pat-lab">по</span>
+          <span class="pat-val pat-val-sm" id="p-pat-period-to"></span>
+        </div>
+
+        <div class="pat-block-title">Выдавалась справка ВКК:</div>
+        <div class="pat-line pat-indent">
+          <span class="pat-lab">- о нуждаемости в постоянном уходе: с</span>
+          <span class="pat-val pat-val-sm" id="p-pat-care-from"></span>
+          <span class="pat-lab">по</span>
+          <span class="pat-val pat-val-sm" id="p-pat-care-to"></span>
+        </div>
+        <div class="pat-line pat-indent">
+          <span class="pat-lab">- о нуждаемости в постоянной посторонней помощи: с</span>
+          <span class="pat-val pat-val-sm" id="p-pat-help-from"></span>
+          <span class="pat-lab">по</span>
+          <span class="pat-val pat-val-sm" id="p-pat-help-to"></span>
+        </div>
+
+        <div class="pat-section">1. Способность к самообслуживанию:</div>
+        <div class="pat-item">1.1. Осуществляет насущные потребности (личная гигиена, одевание, прием пищи, осуществление физиологических отправлений)
+          <span class="pat-val" id="p-pat-self-1"></span>
+          <span class="pat-hint">(без посторонней помощи, с посторонней помощью)</span>
+        </div>
+        <div class="pat-item">1.2. Осуществляет бытовые потребности (покупка и доставка продуктов, лекарственных средств, уборка помещения, крупная стирка и другое)
+          <span class="pat-val" id="p-pat-self-2"></span>
+          <span class="pat-hint">(при регулярной (2 и более раз в неделю) посторонней помощи других лиц)</span>
+        </div>
+
+        <div class="pat-section">2. Способность к самостоятельному передвижению:</div>
+        <div class="pat-item">2.1. Передвигается в пределах ближайшей к жилью территории с посторонней помощью
+          <span class="pat-val pat-val-sm" id="p-pat-move-21"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item pat-indent">- с помощью сложных технических и иных вспомогательных средств передвижения
+          <span class="pat-val pat-val-sm" id="p-pat-move-21b"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item pat-indent">- использование общественного транспорта резко затруднено без помощи других лиц
+          <span class="pat-val pat-val-sm" id="p-pat-move-21c"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">2.2. Полная утрата самостоятельного передвижения
+          <span class="pat-val pat-val-sm" id="p-pat-move-22"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">2.3. Передвигается только в пределах жилья при помощи других лиц или сложных технических и иных вспомогательных средств
+          <span class="pat-val pat-val-sm" id="p-pat-move-23"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+
+        <div class="pat-footer-note">*один экземпляр подшивается в медицинскую карту амбулаторного больного (ф.№ 025/у-07)</div>
+      </div>
+    </div>
+
+    <!-- Сторона 2 -->
+    <div class="pat-page">
+      <div class="pat-page-inner">
+        <div class="pat-section">3. Способность к ориентации:</div>
+        <div class="pat-item">3.1. Частично дезориентирован в месте, времени, пространстве и собственной личности
+          <span class="pat-val pat-val-sm" id="p-pat-orient-31"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">3.2. Полная или резко выраженная дезориентация в месте, времени, пространстве и собственной личности
+          <span class="pat-val pat-val-sm" id="p-pat-orient-32"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+
+        <div class="pat-section">4. Способность к общению</div>
+        <div class="pat-item">4.1. Способность к общению сохранена со значимыми людьми на бытовом уровне
+          <span class="pat-val pat-val-sm" id="p-pat-comm-41"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">4.2. Утрачена возможность общения и затруднён контакт со значимыми людьми (ближайшие родственники, лица, осуществляющие уход, родители, опекуны) на бытовом уровне
+          <span class="pat-val pat-val-sm" id="p-pat-comm-42"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+
+        <div class="pat-section">5. Способность контролировать своё поведение</div>
+        <div class="pat-item">5.1. Осознает себя и значимых лиц только на уровне ближайшего окружения в домашних условиях
+          <span class="pat-val pat-val-sm" id="p-pat-beh-51"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">5.2. Затруднена возможность должным образом соблюдать личную безопасность (использование бытовых приборов и т.д.)
+          <span class="pat-val pat-val-sm" id="p-pat-beh-52"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">5.3. Частые (указать частоту) или ежедневные (документально подтверждённые):</div>
+        <div class="pat-item pat-indent">- приступы частичной или полной потери сознания, не компенсируемые лекарственными средствами
+          <span class="pat-val" id="p-pat-beh-53a"></span>
+          <span class="pat-hint">(указать частоту, а при ежедневных указать «ежедневные»)</span>
+        </div>
+        <div class="pat-item pat-indent">- генерализованные тонико-клонические, тонические, клонические припадки
+          <span class="pat-val" id="p-pat-beh-53b"></span>
+          <span class="pat-hint">(указать частоту, а при ежедневных указать «ежедневные»)</span>
+        </div>
+        <div class="pat-item">5.4. Невозможность или резко выраженное нарушение осознания собственной личности, окружающих предметов и людей
+          <span class="pat-val pat-val-sm" id="p-pat-beh-54"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+        <div class="pat-item">5.5. Наличие неконтролируемых нарушений физиологических отправлений
+          <span class="pat-val pat-val-sm" id="p-pat-beh-55"></span>
+          <span class="pat-hint">(да, нет)</span>
+        </div>
+
+        <div class="pat-sign-block">
+          <div class="pat-sign-row">
+            <div class="pat-sign-role">Участковый врач-терапевт<br>(врач общей практики)</div>
+            <div class="pat-sign-field">
+              <div class="pat-sign-line"></div>
+              <div class="pat-sign-cap">(подпись)</div>
+            </div>
+            <div class="pat-sign-field">
+              <div class="pat-sign-line"><span id="p-pat-doctor"></span></div>
+              <div class="pat-sign-cap">ФИО</div>
+            </div>
+          </div>
+          <div class="pat-stamp">Личная печать</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pat-history-modal" class="modal-overlay" onclick="closePatHistory(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3>История — Протокол патронажа</h3>
+        <button class="close-btn" onclick="closePatHistory()">✖</button>
+      </div>
+      <div class="modal-body" id="pat-history-list"></div>
+    </div>
+  </div>
+</section>
+  </main>
+</div>
+
+<script src="../js/meds.js?v=ASSET_VER"></script>
+<script src="../js/core.js?v=ASSET_VER"></script>
+<script src="../js/calculators.js?v=ASSET_VER"></script>
+<script src="../js/questionnaires.js?v=ASSET_VER"></script>
+<script src="../js/screening.js?v=ASSET_VER"></script>
+<script src="../js/documents.js?v=ASSET_VER"></script>
+</body>
+</html>

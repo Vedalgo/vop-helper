@@ -5,7 +5,7 @@
 
 /* ---------- 29. Печать / ВКК ---------- */
 window.addEventListener('afterprint', ()=>{
-  document.body.classList.remove('printing-acq','printing-vkk','printing-consilium','printing-referral','printing-refgen','printing-chads-hasbled');
+  document.body.classList.remove('printing-acq','printing-vkk','printing-consilium','printing-referral','printing-refgen','printing-chads-hasbled','printing-patronage');
 });
 
 function fillRuledLines(){
@@ -826,4 +826,189 @@ function deleteRgHistory(idx) {
   history.splice(idx, 1);
   localStorage.setItem(RG_HISTORY_KEY, JSON.stringify(history));
   renderRgHistory();
+}
+
+/* ---------- Протокол патронажа лица старше 80 лет ---------- */
+function printPatronage() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || ''; };
+
+  const docEl = document.getElementById('pat-doctor');
+  if (docEl && !docEl.value.trim() && typeof getCurrentDoctor === 'function') {
+    const full = getCurrentDoctor();
+    docEl.value = (typeof getShortDoctorName === 'function' ? getShortDoctorName(full) : full);
+  }
+
+  set('p-pat-fio', v('pat-fio'));
+  set('p-pat-birth', v('pat-birth'));
+  set('p-pat-address', v('pat-address'));
+  set('p-pat-period-from', v('pat-period-from'));
+  set('p-pat-period-to', v('pat-period-to'));
+  set('p-pat-care-from', v('pat-care-from'));
+  set('p-pat-care-to', v('pat-care-to'));
+  set('p-pat-help-from', v('pat-help-from'));
+  set('p-pat-help-to', v('pat-help-to'));
+  set('p-pat-self-1', v('pat-self-1'));
+  set('p-pat-self-2', v('pat-self-2'));
+  set('p-pat-move-21', v('pat-move-21'));
+  set('p-pat-move-21b', v('pat-move-21b'));
+  set('p-pat-move-21c', v('pat-move-21c'));
+  set('p-pat-move-22', v('pat-move-22'));
+  set('p-pat-move-23', v('pat-move-23'));
+  set('p-pat-orient-31', v('pat-orient-31'));
+  set('p-pat-orient-32', v('pat-orient-32'));
+  set('p-pat-comm-41', v('pat-comm-41'));
+  set('p-pat-comm-42', v('pat-comm-42'));
+  set('p-pat-beh-51', v('pat-beh-51'));
+  set('p-pat-beh-52', v('pat-beh-52'));
+  set('p-pat-beh-53a', v('pat-beh-53a'));
+  set('p-pat-beh-53b', v('pat-beh-53b'));
+  set('p-pat-beh-54', v('pat-beh-54'));
+  set('p-pat-beh-55', v('pat-beh-55'));
+  set('p-pat-doctor', v('pat-doctor') || (typeof getShortDoctorName === 'function' && typeof getCurrentDoctor === 'function' ? getShortDoctorName(getCurrentDoctor()) : ''));
+
+  if (typeof savePatHistory === 'function') savePatHistory();
+
+  let pageStyle = document.getElementById('pat-page-style');
+  if (!pageStyle) {
+    pageStyle = document.createElement('style');
+    pageStyle.id = 'pat-page-style';
+    document.head.appendChild(pageStyle);
+  }
+  pageStyle.textContent = '@page { size: A4 portrait; margin: 0; }';
+
+  document.body.classList.add('printing-patronage');
+  window.print();
+
+  window.addEventListener('afterprint', function _pat() {
+    if (pageStyle) pageStyle.textContent = '';
+    document.body.classList.remove('printing-patronage');
+    window.removeEventListener('afterprint', _pat);
+  });
+}
+
+function clearPatronage() {
+  if (!confirm('Очистить все поля протокола патронажа?')) return;
+  const ids = [
+    'pat-fio','pat-birth','pat-address','pat-period-from','pat-period-to',
+    'pat-care-from','pat-care-to','pat-help-from','pat-help-to',
+    'pat-self-1','pat-self-2',
+    'pat-move-21','pat-move-21b','pat-move-21c','pat-move-22','pat-move-23',
+    'pat-orient-31','pat-orient-32','pat-comm-41','pat-comm-42',
+    'pat-beh-51','pat-beh-52','pat-beh-53a','pat-beh-53b','pat-beh-54','pat-beh-55',
+    'pat-doctor'
+  ];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  if (typeof saveToLocal === 'function') saveToLocal();
+}
+
+const PAT_HISTORY_KEY = 'patronage_history';
+function getPatData() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+  return {
+    fio: v('pat-fio'), birth: v('pat-birth'), address: v('pat-address'),
+    periodFrom: v('pat-period-from'), periodTo: v('pat-period-to'),
+    careFrom: v('pat-care-from'), careTo: v('pat-care-to'),
+    helpFrom: v('pat-help-from'), helpTo: v('pat-help-to'),
+    self1: v('pat-self-1'), self2: v('pat-self-2'),
+    move21: v('pat-move-21'), move21b: v('pat-move-21b'), move21c: v('pat-move-21c'),
+    move22: v('pat-move-22'), move23: v('pat-move-23'),
+    orient31: v('pat-orient-31'), orient32: v('pat-orient-32'),
+    comm41: v('pat-comm-41'), comm42: v('pat-comm-42'),
+    beh51: v('pat-beh-51'), beh52: v('pat-beh-52'),
+    beh53a: v('pat-beh-53a'), beh53b: v('pat-beh-53b'),
+    beh54: v('pat-beh-54'), beh55: v('pat-beh-55'),
+    doctor: v('pat-doctor'),
+    savedAt: new Date().toISOString()
+  };
+}
+function savePatHistory() {
+  const data = getPatData();
+  if (!data.fio && !data.address) return;
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(PAT_HISTORY_KEY) || '[]'); } catch (e) {}
+  history.unshift(data);
+  if (history.length > 20) history = history.slice(0, 20);
+  localStorage.setItem(PAT_HISTORY_KEY, JSON.stringify(history));
+}
+function openPatHistory() {
+  renderPatHistory();
+  const m = document.getElementById('pat-history-modal');
+  if (m) m.classList.add('active');
+}
+function closePatHistory(e) {
+  if (e && e.target !== e.currentTarget) return;
+  const m = document.getElementById('pat-history-modal');
+  if (m) m.classList.remove('active');
+}
+function renderPatHistory() {
+  const list = document.getElementById('pat-history-list');
+  if (!list) return;
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(PAT_HISTORY_KEY) || '[]'); } catch (e) {}
+  if (!history.length) {
+    list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;">История пуста</p>';
+    return;
+  }
+  list.innerHTML = history.map((item, idx) => {
+    const date = item.savedAt ? new Date(item.savedAt).toLocaleString('ru-RU') : '';
+    return `<div class="history-item" style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong>${item.fio || 'Без ФИО'}</strong>
+        <span style="font-size:12px;color:var(--muted);">${date}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${item.address || ''}</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm btn-primary" onclick="loadPatHistory(${idx})">Загрузить</button>
+        <button class="btn btn-sm btn-secondary" style="color:var(--red);" onclick="deletePatHistory(${idx})">Удалить</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function loadPatHistory(idx) {
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(PAT_HISTORY_KEY) || '[]'); } catch (e) {}
+  const item = history[idx];
+  if (!item) return;
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) { el.value = val || ''; el.dispatchEvent(new Event('input', { bubbles: true })); } };
+  setVal('pat-fio', item.fio);
+  setVal('pat-birth', item.birth);
+  setVal('pat-address', item.address);
+  setVal('pat-period-from', item.periodFrom);
+  setVal('pat-period-to', item.periodTo);
+  setVal('pat-care-from', item.careFrom);
+  setVal('pat-care-to', item.careTo);
+  setVal('pat-help-from', item.helpFrom);
+  setVal('pat-help-to', item.helpTo);
+  setVal('pat-self-1', item.self1);
+  setVal('pat-self-2', item.self2);
+  setVal('pat-move-21', item.move21);
+  setVal('pat-move-21b', item.move21b);
+  setVal('pat-move-21c', item.move21c);
+  setVal('pat-move-22', item.move22);
+  setVal('pat-move-23', item.move23);
+  setVal('pat-orient-31', item.orient31);
+  setVal('pat-orient-32', item.orient32);
+  setVal('pat-comm-41', item.comm41);
+  setVal('pat-comm-42', item.comm42);
+  setVal('pat-beh-51', item.beh51);
+  setVal('pat-beh-52', item.beh52);
+  setVal('pat-beh-53a', item.beh53a);
+  setVal('pat-beh-53b', item.beh53b);
+  setVal('pat-beh-54', item.beh54);
+  setVal('pat-beh-55', item.beh55);
+  setVal('pat-doctor', item.doctor);
+  closePatHistory();
+  if (typeof saveToLocal === 'function') saveToLocal();
+}
+function deletePatHistory(idx) {
+  if (!confirm('Удалить эту запись?')) return;
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem(PAT_HISTORY_KEY) || '[]'); } catch (e) {}
+  history.splice(idx, 1);
+  localStorage.setItem(PAT_HISTORY_KEY, JSON.stringify(history));
+  renderPatHistory();
 }

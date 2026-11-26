@@ -111,6 +111,12 @@ function fillDoctorFields(){
     rgDoc.value = getShortDoctorName(docFull);
   }
 
+  // Врач в протоколе патронажа
+  const patDoc = document.getElementById('pat-doctor');
+  if (patDoc && !patDoc.value.trim()) {
+    patDoc.value = getShortDoctorName(docFull);
+  }
+
   ['acq-doctor-sign','chads-doctor-sign','findrisk-doctor-sign','hads-doctor-sign','auditc-doctor-sign','mmse-doctor-sign','bdi-doctor-sign','cat-doctor-sign'].forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.textContent = docFull;
@@ -229,12 +235,12 @@ function attachDateMask(id, autoFill){
     if(!/^\d$/.test(e.key)) e.preventDefault();
   });
 }
-['vkk-date','acq-date','chads-date','hasbled-date','chads-hasbled-date','findrisk-date','hads-date','auditc-date','mmse-date','bdi-date','cat-date','sick-start','sick-start-2','sick-end','cons-date','ref-date','rg-date'].forEach(id => attachDateMask(id, true));
+['vkk-date','acq-date','pat-period-from','pat-period-to','pat-care-from','pat-care-to','pat-help-from','pat-help-to','chads-date','hasbled-date','chads-hasbled-date','findrisk-date','hads-date','auditc-date','mmse-date','bdi-date','cat-date','sick-start','sick-start-2','sick-end','cons-date','ref-date','rg-date'].forEach(id => attachDateMask(id, true));
 attachDateMask('vkk-start', false);
 
 // Календари
 (function enhanceDateInputs() {
-  const ids = ['vkk-date','vkk-start','acq-date','chads-date','hasbled-date','chads-hasbled-date','findrisk-date','hads-date','auditc-date','mmse-date','bdi-date','cat-date','sick-start','sick-start-2','sick-end','cons-date','ref-date','rg-date'];
+  const ids = ['vkk-date','pat-period-from','pat-period-to','pat-care-from','pat-care-to','pat-help-from','pat-help-to','vkk-start','acq-date','chads-date','hasbled-date','chads-hasbled-date','findrisk-date','hads-date','auditc-date','mmse-date','bdi-date','cat-date','sick-start','sick-start-2','sick-end','cons-date','ref-date','rg-date'];
   ids.forEach(id => {
     const textInput = document.getElementById(id);
     if (!textInput || textInput.parentElement.classList.contains('date-input-group')) return;
