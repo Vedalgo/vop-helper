@@ -370,28 +370,52 @@ function fillBlankLines(key, text) {
   const raw = String(text || '').replace(/\s+/g, ' ').trim();
   if (!raw) return;
 
-  const font = '9pt "Times New Roman", Times, serif';
+  const first = nodes[0];
+  const isRefgen = !!(first.closest && first.closest('.refgen-page'));
+  const isCons = !!(first.closest && first.closest('.cons-page'));
+  const isRef = !!(first.closest && first.closest('.ref-page'));
+
+  // Шрифт измерения = шрифт печати (иначе текст вылезает за край)
+  let fontSize = '10pt';
+  if (isRefgen) fontSize = '9pt';
+  else if (isCons || isRef) fontSize = '11pt';
+  const font = fontSize + ' "Times New Roman", Times, serif';
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   ctx.font = font;
 
-  // ширина каждой линии: для .ref-fill берём clientWidth, для empty — ширину страницы-контента
-  // Ширина контента: А5 портрет ~148mm ≈ 560px при 96dpi, но с учётом padding ~500px
-  const isA5 = !!(nodes[0] && nodes[0].closest && nodes[0].closest('.refgen-page'));
-  const FULL = isA5 ? 520 : 600;
-  const widths = nodes.map((n, i) => {
+  // Полезная ширина контента (A4 210mm − поля)
+  // refgen A5: ~520px; cons/ref A4 с padding 15mm: ~640px
+  let FULL = 640;
+  if (isRefgen) FULL = 500;
+  else if (isCons || isRef) FULL = 620;
+
+  const widths = nodes.map((n) => {
     let w = n.getBoundingClientRect().width;
     if (w < 30) {
-      if (n.classList.contains('ref-empty-line') || n.classList.contains('refgen-empty')) {
+      if (
+        n.classList.contains('ref-empty-line') ||
+        n.classList.contains('refgen-empty') ||
+        n.classList.contains('cons-empty')
+      ) {
         w = FULL;
       } else {
-        const lab = n.parentElement && (n.parentElement.querySelector('.ref-lab') || n.parentElement.querySelector('.refgen-lab'));
-        const labW = lab ? (lab.getBoundingClientRect().width || estimateTextWidth(lab.textContent, ctx)) : 0;
-        w = FULL - labW - 4;
+        const parent = n.parentElement;
+        const lab = parent && (
+          parent.querySelector('.ref-lab') ||
+          parent.querySelector('.refgen-lab') ||
+          parent.querySelector('.cons-lab') ||
+          parent.querySelector('.cons-lbl')
+        );
+        let labW = 0;
+        if (lab) {
+          labW = lab.getBoundingClientRect().width || ctx.measureText(lab.textContent || '').width;
+        }
+        w = FULL - labW - 8;
       }
     }
-    // меньше отступа справа — ближе к реальной ширине линии
-    return Math.max(40, Math.floor(w * 0.98) - 1);
+    // Небольшой запас справа (~4%), чтобы не вылезало за линию
+    return Math.max(40, Math.floor(w * 0.96));
   });
 
   const words = raw.split(' ');
@@ -405,7 +429,6 @@ function fillBlankLines(key, text) {
         line = test;
         wordIdx++;
       } else {
-        // слово длиннее всей строки — принудительно
         if (!line) {
           line = words[wordIdx];
           wordIdx++;
@@ -415,7 +438,7 @@ function fillBlankLines(key, text) {
     }
     node.textContent = line;
   });
-  // если слова остались — дописать в последнюю линию
+  // Остаток — в последнюю строку (лучше чуть длиннее, чем потерять текст)
   if (wordIdx < words.length) {
     const last = nodes[nodes.length - 1];
     const extra = words.slice(wordIdx).join(' ');
